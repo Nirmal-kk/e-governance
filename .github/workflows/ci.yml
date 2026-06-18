@@ -3,40 +3,35 @@ name: E-Governance CI/CD
 on:
   push:
     branches:
-      - master
       - main
+      - master
 
 jobs:
-  test:
+
+  build-test-deploy:
 
     runs-on: ubuntu-latest
 
     steps:
 
-    - name: Checkout Code
-      uses: actions/checkout@v4
+    - uses: actions/checkout@v4
 
-    - name: Setup Python
-      uses: actions/setup-python@v5
-      with:
-        python-version: '3.11'
-
-    - name: Install Dependencies
+    - name: Build Docker Image
       run: |
-        pip install pytest
+        docker build -t e-governance .
 
     - name: Citizen Service Testing
       run: |
-        python -m pytest citizen/
+        docker run e-governance pytest citizen/
 
     - name: Authentication Testing
       run: |
-        python -m pytest auth/
+        docker run e-governance pytest auth/
 
     - name: Data Handling Testing
       run: |
-        python -m pytest database/
+        docker run e-governance pytest database/
 
     - name: Deploy
       run: |
-        echo "Government Portal Deployment Successful"
+        echo "Government Portal Deployed Successfully"
